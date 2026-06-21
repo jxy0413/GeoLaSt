@@ -1,0 +1,11 @@
+name: CDD
+task: binary_change_detection
+root: ${DATA_ROOT}/CDD
+splits:
+  train: train
+  val: val
+  test: test
+folders:
+  image_t1: A
+  image_t2: B
+  label: label

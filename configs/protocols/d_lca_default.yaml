@@ -1,0 +1,30 @@
+name: d_lca_default
+thresholds: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+operating_threshold: 0.5
+ignore_radius: 3
+no_change_settings:
+  - degradation: blur
+    strength: medium
+    orientation: reverse
+    target: T2
+  - degradation: defocus_blur
+    strength: medium
+    orientation: reverse
+    target: T2
+  - degradation: motion_blur
+    strength: len9_angle45
+    orientation: reverse
+    target: T2
+real_change_settings:
+  - degradation: blur
+    strength: medium
+    target: T1
+  - degradation: defocus_blur
+    strength: medium
+    target: T1
+  - degradation: downsample_upsample
+    strength: s050
+    target: T2
+  - degradation: motion_blur
+    strength: len9_angle45
+    target: T2

@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments
+.venv/
+venv/
+env/
+conda-env/
+
+# Data and checkpoints
+/data/
+/datasets/
+/checkpoints/
+/weights/
+/pretrained/
+/runs/
+/outputs/
+/work_dirs/
+*.pth
+*.pt
+*.ckpt
+*.onnx
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.jsonl
+tmp/
+cache/
+
+# Generated experiment outputs
+results/*
+!results/README.md
+figures/outputs/
+
+# Large figure exports generated locally
+*.tiff
+*.tif
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

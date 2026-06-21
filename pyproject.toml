@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geolast"
+version = "0.1.0"
+description = "GeoLaSt: reliability-aware change aggregation and D-LCA diagnostics for remote sensing change understanding."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+  {name = "Xiangyu Jia"},
+  {name = "Zhibo Chen"}
+]
+dependencies = [
+  "numpy>=1.23",
+  "opencv-python>=4.8",
+  "pillow>=10.0",
+  "torch>=2.0",
+  "torchvision>=0.15",
+  "matplotlib>=3.7",
+  "pyyaml>=6.0",
+  "tqdm>=4.65"
+]
+
+[tool.setuptools.packages.find]
+include = ["geolast*"]

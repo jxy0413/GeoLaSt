@@ -1,0 +1,8 @@
+name: xBD
+task: building_damage_assessment
+root: ${DATA_ROOT}/xBD
+splits:
+  train: train
+  val: val
+  test: test
+notes: "Use the directory structure required by the selected BDA backbone."

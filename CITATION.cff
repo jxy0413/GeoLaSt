@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use GeoLaSt, please cite the paper and this repository."
+title: "GeoLaSt: Reliability-aware Change Aggregation for Remote Sensing Change Understanding"
+authors:
+  - family-names: Jia
+    given-names: Xiangyu
+  - family-names: Chen
+    given-names: Zhibo
+repository-code: "https://github.com/jxy0413/GeoLaSt"
+license: MIT
+version: 0.1.0
+date-released: 2026-06-21

@@ -1,0 +1,17 @@
+name: geolast
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - numpy
+  - pillow
+  - matplotlib
+  - pyyaml
+  - tqdm
+  - pip:
+      - opencv-python>=4.8
+      - torch>=2.0
+      - torchvision>=0.15

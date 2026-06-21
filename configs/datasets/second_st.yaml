@@ -1,0 +1,12 @@
+name: SECOND-ST
+task: semantic_change_detection
+root: ${DATA_ROOT}/SECOND-ST
+splits:
+  train: train
+  val: val
+  test: test
+folders:
+  image_t1: im1
+  image_t2: im2
+  label_t1: label1
+  label_t2: label2
