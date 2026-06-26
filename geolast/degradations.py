@@ -63,13 +63,39 @@ def jpeg_compression(image: Array, quality: int = 35) -> Array:
     return cv2.cvtColor(decoded, cv2.COLOR_BGR2RGB).astype(np.uint8)
 
 
+def haze(image: Array, transmission: float = 0.70, atmospheric_light: float = 255.0) -> Array:
+    out = image.astype(np.float32) * transmission + atmospheric_light * (1.0 - transmission)
+    return _uint8(out)
+
+
+def local_blur(image: Array, radius: float = 3.0, sigma: float = 38.0, threshold: float = 0.62, seed: int = 0) -> Array:
+    """Apply spatially local blur with a deterministic smooth mask."""
+
+    blurred = np.asarray(Image.fromarray(image).filter(ImageFilter.GaussianBlur(radius=radius)), dtype=np.uint8)
+    rng = np.random.default_rng(seed)
+    noise = rng.random(image.shape[:2]).astype(np.float32)
+    mask = cv2.GaussianBlur(noise, (0, 0), sigmaX=sigma, sigmaY=sigma)
+    min_v, max_v = float(mask.min()), float(mask.max())
+    if max_v > min_v:
+        mask = (mask - min_v) / (max_v - min_v)
+    mask = (mask > threshold).astype(np.float32)
+    mask = cv2.GaussianBlur(mask, (0, 0), sigmaX=max(1.0, sigma / 8.0), sigmaY=max(1.0, sigma / 8.0))
+    mask = np.clip(mask[..., None], 0.0, 1.0)
+    out = image.astype(np.float32) * (1.0 - mask) + blurred.astype(np.float32) * mask
+    return _uint8(out)
+
+
 def get_degradation(name: str, strength: str = "medium") -> Degradation:
     """Return a predefined degradation by name and strength."""
 
     key = (name.lower(), strength.lower())
     table: dict[tuple[str, str], Degradation] = {
+        ("blur", "weak"): Degradation("blur", "weak", lambda x: gaussian_blur(x, radius=1.5)),
         ("blur", "medium"): Degradation("blur", "medium", lambda x: gaussian_blur(x, radius=3.0)),
+        ("blur", "strong"): Degradation("blur", "strong", lambda x: gaussian_blur(x, radius=5.0)),
+        ("defocus_blur", "weak"): Degradation("defocus_blur", "weak", lambda x: defocus_blur(x, radius=2)),
         ("defocus_blur", "medium"): Degradation("defocus_blur", "medium", lambda x: defocus_blur(x, radius=4)),
+        ("defocus_blur", "strong"): Degradation("defocus_blur", "strong", lambda x: defocus_blur(x, radius=6)),
         ("motion_blur", "len9_angle45"): Degradation(
             "motion_blur",
             "len9_angle45",
@@ -79,6 +105,14 @@ def get_degradation(name: str, strength: str = "medium") -> Degradation:
             "downsample_upsample",
             "s050",
             lambda x: downsample_upsample(x, scale=0.5),
+        ),
+        ("haze", "weak"): Degradation("haze", "weak", lambda x: haze(x, transmission=0.85)),
+        ("haze", "medium"): Degradation("haze", "medium", lambda x: haze(x, transmission=0.70)),
+        ("haze", "strong"): Degradation("haze", "strong", lambda x: haze(x, transmission=0.55)),
+        ("local_blur", "medium"): Degradation(
+            "local_blur",
+            "medium",
+            lambda x: local_blur(x, radius=3.0, sigma=38.0, threshold=0.62),
         ),
         ("jpeg", "q35"): Degradation("jpeg", "q35", lambda x: jpeg_compression(x, quality=35)),
     }

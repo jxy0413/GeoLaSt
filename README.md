@@ -1,26 +1,39 @@
 # GeoLaSt
 
 GeoLaSt is a reliability-aware change aggregation framework for remote sensing
-change understanding under bi-temporal image-quality inconsistency. The code in
-this repository supports the diagnostic protocol and experiments for
-degradation-induced Lazy Change Aggregation (D-LCA).
+change understanding under bi-temporal image-quality mismatch. It is designed
+to diagnose and reduce quality-induced pseudo-change responses while keeping
+normal change detection performance close to the underlying backbone.
 
 Repository: <https://github.com/jxy0413/GeoLaSt>
 
-## What is included
+## What is released
 
-- `geolast/`: reusable quality-inconsistency estimation, residual reliability
-  gating, token reweighting, controlled degradations, and diagnostic metrics.
-- `tools/`: command-line tools for diagnostic pair construction, prediction
-  evaluation, plotting, and smoke testing.
-- `configs/`: dataset and diagnostic protocol templates.
-- `results/`: default location for generated metrics and reproduced table CSVs.
-- `docs/`: installation, dataset, reproducibility, and model-zoo notes.
-- `scripts/`: one-command wrappers for common checks and paper experiments.
+- Reusable GeoLaSt modules for quality-inconsistency estimation, residual
+  reliability gating, token reliability weighting, diagnostic degradations, and
+  pseudo-change metrics.
+- Command-line tools for constructing diagnostic pairs, evaluating saved
+  probability maps, plotting paper-style summaries, and running smoke tests.
+- Configuration templates for common BCD, SCD, and BDA datasets.
+- SpaceNet7-RQM v1.0 benchmark metadata and reproduction notes, including
+  AOI-level split definitions, pair/patch manifest fields, quality-mismatch
+  score (QMS) metadata, ignore-mask definitions, and construction/evaluation
+  instructions.
+- Figure assets and documentation needed to understand the released pipeline.
 
-Large files are intentionally not included: datasets, pretrained checkpoints,
-training outputs, per-image diagnostic dumps, and manuscript-result CSV files
-should be downloaded or generated locally.
+## What is not included
+
+Large or license-sensitive files are intentionally not tracked:
+
+- raw SpaceNet 7 imagery or other public benchmark imagery;
+- pretrained checkpoints and third-party backbone weights;
+- per-image prediction dumps or probability maps;
+- final manuscript result CSV files that may become stale as checkpoints change;
+- generated training outputs, logs, and local cache files.
+
+Raw SpaceNet 7 imagery should be downloaded from the official SpaceNet public
+dataset. This repository releases the derived benchmark definition and scripts
+needed to reproduce SpaceNet7-RQM from the official source.
 
 ## Framework overview
 
@@ -28,11 +41,17 @@ should be downloaded or generated locally.
 
 GeoLaSt is inserted at the evidence aggregation stage. It estimates
 quality-induced unreliability and attenuates unreliable evidence before the
-task-specific prediction head.
+task-specific prediction head. For token-based models, token reliability weights
+can additionally reweight semantic evidence aggregation.
 
 ## Diagnostic protocol
 
-![D-LCA diagnostic protocol](docs/assets/diagnostic_protocol.png)
+![GeoLaSt diagnostic protocol](docs/assets/diagnostic_protocol.png)
+
+The diagnostic protocol separates normal-pair accuracy from nuisance change
+responses using same-image controls, no-change degraded pairs, real-change
+degraded pairs, temporal-order tests, threshold-averaged NCR (TA-NCR), and
+outside-ground-truth false positives.
 
 ## Quick start
 
@@ -56,11 +75,7 @@ If PyTorch is not installed yet, run a lightweight protocol check first:
 python tools/smoke_test.py --no-torch
 ```
 
-## Core idea
-
-GeoLaSt estimates a quality-inconsistency map `Q`, converts it into a reliability
-signal `R`, and uses residual gating or token reliability weighting to attenuate
-potentially unreliable change evidence before task-specific prediction.
+## Minimal usage
 
 ```python
 import torch
@@ -73,48 +88,30 @@ change_evidence = torch.rand(1, 64, 64, 64)
 gate = GeoLaStGate(gate_min=0.8)
 gated_evidence, aux = gate(change_evidence, image_t1, image_t2)
 quality_map = aux["quality"]
+reliability_map = aux["reliability"]
 ```
 
-## Reproducing paper tables
+## Reproducing paper results
 
-The repository does not track final manuscript CSV files because they can become
-stale as checkpoints are updated. Instead, `REPRODUCE.md` documents the commands
-and expected output filenames for regenerating Table 2--8 metrics under local
-data and checkpoint paths.
+Start from `REPRODUCE.md`, which maps each paper table and figure to expected
+inputs and generated files. The evaluation scripts are model-agnostic: they
+operate on saved changed-class probability maps, so users can evaluate BIT,
+LWGANet, GeoLaSt-enhanced models, or their own backbones with the same metric
+implementation.
 
-## Generating diagnostic pairs
+For dataset preparation and SpaceNet7-RQM details, see:
 
-```bash
-python tools/make_diagnostic_pairs.py \
-  --image-a-dir /path/to/LEVIR-CD/test/A \
-  --image-b-dir /path/to/LEVIR-CD/test/B \
-  --label-dir /path/to/LEVIR-CD/test/label \
-  --output-dir outputs/levir_reverse_motion \
-  --mode no_change \
-  --target T2 \
-  --degradation motion_blur \
-  --strength len9_angle45
-```
-
-## Evaluating saved probability maps
-
-```bash
-python tools/evaluate_prediction_dir.py \
-  --prob-dir outputs/probs/degraded \
-  --normal-prob-dir outputs/probs/normal \
-  --label-dir /path/to/LEVIR-CD/test/label \
-  --task real_change \
-  --threshold 0.5 \
-  --output-csv outputs/diagnostic_metrics.csv
-```
+- `DATASETS.md`
+- `docs/SPACE_NET7_RQM.md`
 
 ## Citation
 
-If you use this code, please cite the GeoLaSt paper and this repository. A
-`CITATION.cff` file is included for GitHub citation metadata.
+If you use GeoLaSt or SpaceNet7-RQM, please cite the paper and this repository.
+Citation metadata is provided in `CITATION.cff`. A Zenodo DOI can be added after
+the public v1.0 release is archived.
 
 ## License
 
-This repository is released under the MIT License. Third-party backbones used in
-paper experiments may have their own licenses; check the corresponding upstream
-repositories before redistribution.
+This repository is released under the MIT License. Third-party backbones and
+public datasets used in the paper may have their own licenses; check the
+corresponding upstream repositories and dataset providers before redistribution.

@@ -1,7 +1,8 @@
 # Dataset Preparation
 
-This repository expects datasets to be prepared outside the repository root.
-Set paths in `configs/datasets/*.yaml` or pass them as command-line arguments.
+Datasets are expected to live outside the repository root. Set paths in
+`configs/datasets/*.yaml` or pass them as command-line arguments. Do not commit
+raw imagery, checkpoints, prediction maps, or generated training outputs.
 
 ## Binary change detection
 
@@ -24,7 +25,41 @@ DATA_ROOT/
 ```
 
 The same layout can be used for LEVIR-CD, WHU-CD, SYSU-CD, S2Looking, and CDD
-after dataset-specific preprocessing.
+after dataset-specific preprocessing. Cross-dataset diagnostics use the same
+metric definitions and controlled degradation settings whenever predictions are
+available.
+
+## SpaceNet7-RQM
+
+SpaceNet7-RQM is a derived natural observation-mismatch benchmark built from
+official SpaceNet 7 monthly imagery. This repository does not redistribute raw
+SpaceNet 7 images. Users should obtain the imagery from the official SpaceNet
+public dataset and follow the original license and attribution requirements.
+
+The released SpaceNet7-RQM v1.0 package is intended to include:
+
+- AOI-level train/validation/test split definitions;
+- pair and patch manifests with AOI, month, pair type, and patch identifiers;
+- derived building-change labels and ignore-mask metadata;
+- model-independent QMS values and high-/low-QM subset assignments;
+- scripts or command templates for benchmark construction and evaluation.
+
+Recommended raw-data location:
+
+```text
+SPACENET7_ROOT/
+  train/
+    <AOI folders and monthly imagery from the official SpaceNet 7 release>
+  csvs/
+    sn7_train_ground_truth_pix.csv
+```
+
+The benchmark split should be reconstructed from the released manifests rather
+than by randomly sampling AOIs again. QMS is used only for subset stratification;
+it is not a supervision target, loss term, prediction label, or threshold.
+
+See `docs/SPACE_NET7_RQM.md` for the exact benchmark interpretation and
+reproducibility notes.
 
 ## Semantic change detection
 
@@ -49,7 +84,7 @@ SECOND_ST_ROOT/
     label2/
 ```
 
-Some processed versions use `label1_gray` and `label2_gray`; the SCD evaluation
+Some processed versions use `label1_gray` and `label2_gray`; SCD evaluation
 scripts should support both names.
 
 ## Building damage assessment
@@ -59,8 +94,9 @@ damage labels in the format required by the selected BDA backbone. GeoLaSt-D
 diagnostics derive binary damaged-region responses from damage labels for
 reporting NCR and outside-GT false positives.
 
-## Do not commit data
+## Storage policy
 
-Datasets are usually subject to separate licenses and can be very large. Keep
-them outside the Git repository and document download links in `MODEL_ZOO.md` or
-project releases.
+Large files should remain outside git. If a release asset is needed, package
+only derived manifests, metadata, and small examples. Use GitHub Releases or a
+future Zenodo archive for versioned metadata; use Baidu Netdisk only as an
+optional mirror, not as the primary archival source.

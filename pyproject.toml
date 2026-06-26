@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "geolast"
 version = "0.1.0"
-description = "GeoLaSt: reliability-aware change aggregation and D-LCA diagnostics for remote sensing change understanding."
+description = "GeoLaSt: reliability-aware change aggregation under bi-temporal image quality mismatch."
 readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "MIT"}

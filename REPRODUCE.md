@@ -1,14 +1,19 @@
 # Reproducing Paper Results
 
 This document maps paper tables and figures to scripts, inputs, and expected
-outputs. The repository does not track final table CSV files; regenerate them
-locally from checkpoints to avoid stale manuscript artifacts.
+outputs. Final manuscript CSV files are not tracked because they can become
+stale as checkpoints are updated. Regenerate tables locally from checkpoints,
+saved probability maps, and released benchmark manifests.
 
-## Step 1: Smoke test
+## Step 1: Smoke tests
 
 ```bash
+python tools/smoke_test.py --no-torch
 python tools/smoke_test.py
 ```
+
+The first command checks the protocol and metrics without requiring PyTorch.
+The second command also checks the torch-based quality and gate modules.
 
 ## Step 2: Build diagnostic pairs
 
@@ -29,15 +34,16 @@ python tools/make_diagnostic_pairs.py \
 
 ## Step 3: Run model inference
 
-Run your selected backbone or GeoLaSt-enhanced model on normal and diagnostic
+Run the selected backbone or GeoLaSt-enhanced model on normal and diagnostic
 pairs. Save changed-class probability maps as `.npy` or grayscale `.png` files.
-The evaluation tool is model-agnostic and only requires probability maps.
+The evaluation tools are model-agnostic and only require probability maps.
 
-Expected output:
+Expected layout:
 
 ```text
 outputs/probs/normal/*.npy
 outputs/probs/reverse_t2_motion/*.npy
+outputs/probs/real_change_degraded/*.npy
 ```
 
 ## Step 4: Evaluate diagnostic metrics
@@ -53,6 +59,9 @@ python tools/evaluate_prediction_dir.py \
   --output-csv outputs/metrics/reverse_t2_motion.csv
 ```
 
+Report validation-selected and matched-recall thresholds separately when
+reproducing threshold-fairness tables.
+
 ## Paper table output mapping
 
 | Table | Purpose | Expected generated CSV |
@@ -60,36 +69,61 @@ python tools/evaluate_prediction_dir.py \
 | 2 | Main LEVIR-CD diagnostic comparison | `results/table2_main_levir_diagnostic.csv` |
 | 3 | Threshold fairness checks | `results/table3_threshold_fairness.csv` |
 | 4 | Component ablation | `results/table4_ablation.csv` |
-| 5 | LEVIR-CD baseline comparison | `results/table5_bcd_baselines_levir.csv` |
-| 6 | Cross-dataset BCD validation | `results/table6_cross_dataset_bcd.csv` |
-| 7 | Stronger-backbone extension | `results/table7_stronger_backbone.csv` |
-| 8 | SCD/BDA extension | `results/table8_scd_bda_extension.csv` |
+| 5 | SpaceNet7-RQM natural mismatch validation | `results/table5_spacenet7_rqm.csv` |
+| 6 | LEVIR-CD contextual BCD baseline comparison | `results/table6_bcd_baselines_levir.csv` |
+| 7 | Cross-dataset BCD validation | `results/table7_cross_dataset_bcd.csv` |
+| 8 | Stronger-backbone extension | `results/table8_stronger_backbone.csv` |
+| 9 | SCD/BDA extension | `results/table9_scd_bda_extension.csv` |
+
+## SpaceNet7-RQM reproduction
+
+SpaceNet7-RQM is evaluated on original monthly observations; no synthetic
+degradation is applied during evaluation. Reconstruct it from the official
+SpaceNet 7 imagery and the released v1.0 manifests. The expected generated
+artifacts are:
+
+```text
+spacenet7_rqm/
+  manifests/
+    aoi_split.csv
+    pairs.csv
+    patches.csv
+    qms_metadata.csv
+  derived/
+    labels/
+    ignore_masks/
+  results/
+    table5_spacenet7_rqm.csv
+```
+
+QMS metadata is used only to assign high-/low-QM subsets. It is not used as a
+training label, loss term, prediction label, or threshold-selection target.
 
 ## Paper figures
 
 The main figure-generation scripts should read CSV files from `results/` and
-write image outputs to `figures/outputs/`.
+write outputs to `figures/outputs/`.
 
-Example:
+| Figure | Purpose | Typical inputs |
+| --- | --- | --- |
+| 1 | Motivation example | RGB images, GT, BIT/GeoLaSt predictions, quality cue overlay |
+| 2 | Diagnostic protocol and observations | diagnostic protocol metadata, NCR summaries, threshold curves |
+| 3 | GeoLaSt framework | static schematic asset |
+| 4 | LEVIR-CD diagnostic result summary | Table 2/3 CSVs and selected visual case |
+| 5 | SpaceNet7-RQM qualitative validation | SpaceNet7-RQM RGB images, labels, BIT/GeoLaSt predictions |
+| 6 | Cross-dataset qualitative comparison | RGB images, labels, BIT/GeoLaSt predictions |
 
-```bash
-python tools/plot_paper_tables.py \
-  --csv results/table2_main_levir_diagnostic.csv \
-  --x model \
-  --y normal_f1 reverse_ncr_auc real_degraded_f1 delta_fp_out \
-  --output figures/outputs/table2_summary.png
-```
-
-Figures based on qualitative case mining require saved RGB images, labels, and
-prediction maps. These assets are not included in the repository.
+Qualitative figures require saved RGB images, labels, and prediction maps. These
+large assets are not tracked in git.
 
 ## Current release status
 
-This release contains the reusable diagnostic and reliability modules, method
-schematics, configuration templates, and scripts. To fully reproduce the
-manuscript, users must provide:
+The repository contains reusable diagnostic and reliability modules, method
+schematics, configuration templates, and scripts. To fully reproduce manuscript
+numbers, users must provide:
 
-- dataset roots,
-- model checkpoints,
-- third-party backbone repositories,
-- exact probability maps or scripts for model inference.
+- dataset roots;
+- model checkpoints or retraining scripts;
+- third-party backbone repositories where applicable;
+- saved probability maps or scripts for model inference;
+- SpaceNet7 raw imagery from the official SpaceNet public dataset.
