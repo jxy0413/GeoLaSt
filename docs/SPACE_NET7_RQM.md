@@ -1,4 +1,4 @@
-# SpaceNet7-RQM v1.0
+# SpaceNet7-RQM Benchmark Definition
 
 SpaceNet7-RQM is a derived natural observation-mismatch benchmark for testing
 whether change models remain reliable under original monthly satellite
@@ -19,12 +19,13 @@ standard clean-pair BCD datasets. It focuses on:
 
 Raw SpaceNet 7 imagery is not redistributed in this repository. Users should
 download it from the official SpaceNet public dataset and follow the original
-license and attribution requirements. GeoLaSt releases only the derived
-benchmark definition and scripts needed to reproduce the split.
+license and attribution requirements. GeoLaSt releases the derived benchmark
+definition, construction/evaluation scripts, metadata schema, and reproduction
+notes needed to reproduce the split.
 
-## Released metadata
+## Metadata schema
 
-The v1.0 benchmark metadata is intended to include:
+The benchmark metadata schema includes:
 
 - AOI-level train/validation/test split definitions;
 - pair manifests containing AOI, month indices, pair type, and patch IDs;
@@ -34,7 +35,8 @@ The v1.0 benchmark metadata is intended to include:
 - construction and evaluation command templates.
 
 Large generated arrays, raw RGB tiles, checkpoints, and prediction dumps are not
-tracked in git.
+tracked in git. Small versioned manifests or metadata files can be distributed
+as GitHub/Zenodo release assets when the public archive is finalized.
 
 ## Benchmark construction
 
@@ -92,7 +94,7 @@ spacenet7_rqm/
     labels/
     ignore_masks/
   results/
-    table5_spacenet7_rqm.csv
+    table6_spacenet7_rqm.csv
   figures/
     candidates/
 ```

@@ -36,7 +36,9 @@ official SpaceNet 7 monthly imagery. This repository does not redistribute raw
 SpaceNet 7 images. Users should obtain the imagery from the official SpaceNet
 public dataset and follow the original license and attribution requirements.
 
-The released SpaceNet7-RQM v1.0 package is intended to include:
+The released repository provides the tools and documentation needed to construct
+the SpaceNet7-RQM benchmark. The versioned benchmark definition is intended to
+include:
 
 - AOI-level train/validation/test split definitions;
 - pair and patch manifests with AOI, month, pair type, and patch identifiers;
@@ -54,9 +56,11 @@ SPACENET7_ROOT/
     sn7_train_ground_truth_pix.csv
 ```
 
-The benchmark split should be reconstructed from the released manifests rather
-than by randomly sampling AOIs again. QMS is used only for subset stratification;
-it is not a supervision target, loss term, prediction label, or threshold.
+The benchmark split should be reconstructed from the deterministic split logic
+or from versioned manifests when they are provided as release assets, rather
+than by randomly sampling AOIs again. QMS is used only for subset
+stratification; it is not a supervision target, loss term, prediction label, or
+threshold.
 
 See `docs/SPACE_NET7_RQM.md` for the exact benchmark interpretation and
 reproducibility notes.
@@ -98,5 +102,5 @@ reporting NCR and outside-GT false positives.
 
 Large files should remain outside git. If a release asset is needed, package
 only derived manifests, metadata, and small examples. Use GitHub Releases or a
-future Zenodo archive for versioned metadata; use Baidu Netdisk only as an
-optional mirror, not as the primary archival source.
+future Zenodo archive for versioned metadata; use regional cloud storage only
+as an optional mirror, not as the primary archival source.

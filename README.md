@@ -15,10 +15,9 @@ Repository: <https://github.com/jxy0413/GeoLaSt>
 - Command-line tools for constructing diagnostic pairs, evaluating saved
   probability maps, plotting paper-style summaries, and running smoke tests.
 - Configuration templates for common BCD, SCD, and BDA datasets.
-- SpaceNet7-RQM v1.0 benchmark metadata and reproduction notes, including
-  AOI-level split definitions, pair/patch manifest fields, quality-mismatch
-  score (QMS) metadata, ignore-mask definitions, and construction/evaluation
-  instructions.
+- SpaceNet7-RQM benchmark construction and evaluation tools, including
+  AOI-level split logic, pair/patch manifest schemas, quality-mismatch score
+  (QMS) metadata definitions, ignore-mask definitions, and reproduction notes.
 - Figure assets and documentation needed to understand the released pipeline.
 
 ## What is not included
@@ -32,8 +31,10 @@ Large or license-sensitive files are intentionally not tracked:
 - generated training outputs, logs, and local cache files.
 
 Raw SpaceNet 7 imagery should be downloaded from the official SpaceNet public
-dataset. This repository releases the derived benchmark definition and scripts
-needed to reproduce SpaceNet7-RQM from the official source.
+dataset. This repository releases the benchmark definition and scripts needed
+to reproduce SpaceNet7-RQM from the official source. Versioned manifests and
+small metadata files can be attached as GitHub/Zenodo release assets when the
+public archive is finalized.
 
 ## Framework overview
 

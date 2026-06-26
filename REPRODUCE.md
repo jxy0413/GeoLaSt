@@ -3,7 +3,8 @@
 This document maps paper tables and figures to scripts, inputs, and expected
 outputs. Final manuscript CSV files are not tracked because they can become
 stale as checkpoints are updated. Regenerate tables locally from checkpoints,
-saved probability maps, and released benchmark manifests.
+saved probability maps, and the SpaceNet7-RQM construction scripts or versioned
+benchmark manifests when provided as release assets.
 
 ## Step 1: Smoke tests
 
@@ -66,20 +67,22 @@ reproducing threshold-fairness tables.
 
 | Table | Purpose | Expected generated CSV |
 | --- | --- | --- |
-| 2 | Main LEVIR-CD diagnostic comparison | `results/table2_main_levir_diagnostic.csv` |
-| 3 | Threshold fairness checks | `results/table3_threshold_fairness.csv` |
-| 4 | Component ablation | `results/table4_ablation.csv` |
-| 5 | SpaceNet7-RQM natural mismatch validation | `results/table5_spacenet7_rqm.csv` |
-| 6 | LEVIR-CD contextual BCD baseline comparison | `results/table6_bcd_baselines_levir.csv` |
-| 7 | Cross-dataset BCD validation | `results/table7_cross_dataset_bcd.csv` |
-| 8 | Stronger-backbone extension | `results/table8_stronger_backbone.csv` |
-| 9 | SCD/BDA extension | `results/table9_scd_bda_extension.csv` |
+| 2 | GeoLaSt-B implementation details | manuscript table assembled from configuration values |
+| 3 | Main LEVIR-CD diagnostic comparison | `results/table3_main_levir_diagnostic.csv` |
+| 4 | Threshold fairness checks | `results/table4_threshold_fairness.csv` |
+| 5 | Component ablation | `results/table5_ablation.csv` |
+| 6 | SpaceNet7-RQM natural mismatch validation | `results/table6_spacenet7_rqm.csv` |
+| 7 | LEVIR-CD contextual BCD baseline comparison | `results/table7_bcd_baselines_levir.csv` |
+| 8 | Cross-dataset BCD validation | `results/table8_cross_dataset_bcd.csv` |
+| 9 | Stronger-backbone extension | `results/table9_stronger_backbone.csv` |
+| 10 | SCD/BDA extension | `results/table10_scd_bda_extension.csv` |
 
 ## SpaceNet7-RQM reproduction
 
 SpaceNet7-RQM is evaluated on original monthly observations; no synthetic
 degradation is applied during evaluation. Reconstruct it from the official
-SpaceNet 7 imagery and the released v1.0 manifests. The expected generated
+SpaceNet 7 imagery using `tools/prepare_spacenet7_rqm.py`, or from versioned
+manifests when they are provided as release assets. The expected generated
 artifacts are:
 
 ```text
@@ -93,7 +96,7 @@ spacenet7_rqm/
     labels/
     ignore_masks/
   results/
-    table5_spacenet7_rqm.csv
+    table6_spacenet7_rqm.csv
 ```
 
 QMS metadata is used only to assign high-/low-QM subsets. It is not used as a
@@ -109,7 +112,7 @@ write outputs to `figures/outputs/`.
 | 1 | Motivation example | RGB images, GT, BIT/GeoLaSt predictions, quality cue overlay |
 | 2 | Diagnostic protocol and observations | diagnostic protocol metadata, NCR summaries, threshold curves |
 | 3 | GeoLaSt framework | static schematic asset |
-| 4 | LEVIR-CD diagnostic result summary | Table 2/3 CSVs and selected visual case |
+| 4 | LEVIR-CD diagnostic result summary | Table 3/4 CSVs and selected visual case |
 | 5 | SpaceNet7-RQM qualitative validation | SpaceNet7-RQM RGB images, labels, BIT/GeoLaSt predictions |
 | 6 | Cross-dataset qualitative comparison | RGB images, labels, BIT/GeoLaSt predictions |
 
